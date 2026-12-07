@@ -59,7 +59,7 @@
     "postpack": "rm LICENSE"
   },
   "dependencies": {
-    "@aeolus-fleet/common": "0.45.0",
+    "@aeolus-fleet/common": "0.52.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "@trpc/server": "^11.31.6",
