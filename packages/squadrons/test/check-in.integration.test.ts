@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { idSchema } from '@aeolus-fleet/common';
+import { idSchema, isInReadReach } from '@aeolus-fleet/common';
 import { z } from 'zod';
 
 import { createApp, createMigratedDatabase, createPrismaClient, createUseCases, FLEET_URL, newKey, OPERATOR, operatorCaller, secretOf, unwrap, type ShipCaller, type PrismaClient } from '@aeolus-fleet/core/testing';
@@ -506,7 +506,9 @@ describe('removing a member with a crew request (#343)', () => {
     const { shipId: trierarchId } = unwrap(await fleetUseCases.commissionShip(argo, { idempotencyKey: newKey(), name: 'mac-mini', type: 'trierarch', scopes: ['crew:run'] }));
     const plugin: ShipCaller = { fleetId: argo.fleetId, shipId: pluginId, kind: 'agent', scopes: ['crew:assign'] };
     const trierarch: ShipCaller = { fleetId: argo.fleetId, shipId: trierarchId, kind: 'agent', scopes: ['crew:run'] };
-    unwrap(await fleetUseCases.assignCrew(plugin, { shipId, trierarchShipId: trierarchId }));
+    const requested = (await fleetUseCases.listFleet(argo)).ships.filter(isInReadReach).find((each) => each.id === shipId);
+    const settingsVersion = requested?.crewRequest?.settingsVersion ?? 0;
+    unwrap(await fleetUseCases.assignCrew(plugin, { shipId, trierarchShipId: trierarchId, settingsVersion }));
     const member = await crewedMember(first?.crewLines[0]?.line ?? '');
     await member.call('send', {
       selector: { kind: 'ship', name: 'team-released' },
