@@ -14,6 +14,7 @@ export function aListedShip(ship: Partial<ListedShip> & Pick<ListedShip, 'id' | 
     report: null,
     crewRequest: null,
     labels: [],
+    pluginReads: null,
     model: null,
     harness: null,
     awaitingCrewSince: null,
